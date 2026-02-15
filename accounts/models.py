@@ -3,6 +3,7 @@ from django.contrib.auth.models import AbstractUser ,PermissionsMixin
 from .managers import UserManager
 
 class User(AbstractUser,PermissionsMixin):
+    username = None
     phone_number = models.CharField(max_length=11,unique=True,verbose_name='شماره تماس')
     first_name = models.CharField(max_length=50,verbose_name='نام')
     last_name = models.CharField(max_length=50,verbose_name='نام خانوادگی')
