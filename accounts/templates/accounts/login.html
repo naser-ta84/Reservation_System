@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block title %}ورود به حساب کاربری{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'accounts/css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="flex flex-col items-center justify-center px-6 py-8 mx-auto lg:py-0 auth-bg-gradient min-h-[80vh]">
+    <div class="auth-card-blur w-full rounded-2xl shadow-2xl border border-blue-50 md:mt-0 sm:max-w-md xl:p-0 animate-fade-in">
+        <div class="p-6 space-y-4 md:space-y-6 sm:p-8">
+            <h1 class="text-2xl font-black text-gray-800 text-center tracking-tight">خوش آمدید</h1>
+            <p class="text-sm text-center text-gray-500">لطفاً اطلاعات خود را وارد کنید</p>
+
+            <form class="space-y-4 md:space-y-5" method="POST">
+                {% csrf_token %}
+
+                <div>
+                    <label class="block mb-2 text-sm font-bold text-gray-700">شماره موبایل</label>
+                    {% render_field form.username class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all" placeholder="09xxxxxxxxx" %}
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="text-sm font-bold text-gray-700">رمز عبور</label>
+                        <a href="#" class="text-xs text-blue-600 hover:underline">فراموشی رمز؟</a>
+                    </div>
+                    {% render_field form.password class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all" %}
+                </div>
+
+                <button type="submit" class="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-200 transition-all active:scale-95">
+                    ورود به حساب
+                </button>
+
+                <p class="text-sm font-light text-gray-500 text-center">
+                    هنوز ثبت‌نام نکرده‌اید؟ <a href="{% url 'register' %}" class="font-medium text-blue-600 hover:underline">ایجاد حساب جدید</a>
+                </p>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

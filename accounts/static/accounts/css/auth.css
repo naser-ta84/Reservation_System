@@ -1,0 +1,20 @@
+/* accounts/static/accounts/css/auth.css */
+
+.auth-bg-gradient {
+    background: radial-gradient(circle at top right, #f8fafc, #eff6ff);
+}
+
+.auth-card-blur {
+    backdrop-filter: blur(8px);
+    background-color: rgba(255, 255, 255, 0.9);
+}
+
+/* انیمیشن برای ورود نرم عناصر */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.5s ease-out forwards;
+}
