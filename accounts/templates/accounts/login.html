@@ -26,14 +26,30 @@
                 <div>
                     <div class="flex justify-between items-center mb-2">
                         <label class="text-sm font-bold text-gray-700">رمز عبور</label>
-                        <a href="#" class="text-xs text-blue-600 hover:underline">فراموشی رمز؟</a>
                     </div>
                     {% render_field form.password class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all" %}
+                </div>
+
+                <div class="flex justify-end mt-1">
+                    <a href="{% url 'forgot_password' %}" class="text-xs text-blue-600 hover:underline">رمز عبور را فراموش کرده‌اید؟</a>
                 </div>
 
                 <button type="submit" class="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-200 transition-all active:scale-95">
                     ورود به حساب
                 </button>
+
+                <div class="relative flex py-5 items-center">
+                    <div class="flex-grow border-t border-gray-200"></div>
+                    <span class="flex-shrink mx-4 text-gray-400 text-xs font-light">یا</span>
+                    <div class="flex-grow border-t border-gray-200"></div>
+                </div>
+
+                <a href="{% url 'login-otp' %}" class="flex items-center justify-center w-full py-3 border-2 border-blue-600 text-blue-600 font-bold rounded-xl hover:bg-blue-50 transition-all active:scale-95">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                    ورود با رمز یک‌بار مصرف (OTP)
+                </a>
 
                 <p class="text-sm font-light text-gray-500 text-center">
                     هنوز ثبت‌نام نکرده‌اید؟ <a href="{% url 'register' %}" class="font-medium text-blue-600 hover:underline">ایجاد حساب جدید</a>

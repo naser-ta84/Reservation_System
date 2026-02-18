@@ -1,5 +1,3 @@
-/* static/css/style.css */
-
 @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100;400;700&display=swap');
 
 :root {
@@ -8,16 +6,10 @@
 
 body {
     font-family: 'Vazirmatn', sans-serif;
-    @apply bg-gray-50 text-gray-900; /* اگر از CLI استفاده می‌کنی */
+    background-color: #f9fafb; /* جایگزین bg-gray-50 */
 }
 
 .glass-nav {
     background: rgba(255, 255, 255, 0.8);
     backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-}
-
-/* استایل شخصی‌سازی شده برای فیلدهای فرم که بعداً استفاده می‌کنیم */
-.form-input-custom {
-    @apply bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5;
 }

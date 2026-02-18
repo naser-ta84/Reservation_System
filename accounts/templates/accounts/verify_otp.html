@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block title %}تایید کد ورود{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'accounts/css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="flex flex-col items-center justify-center px-6 py-8 mx-auto lg:py-0 auth-bg-gradient min-h-[80vh]">
+    <div class="auth-card-blur w-full rounded-2xl shadow-2xl border border-blue-50 md:mt-0 sm:max-w-md xl:p-0 animate-fade-in">
+        <div class="p-6 space-y-4 md:space-y-6 sm:p-8">
+            <h1 class="text-2xl font-black text-gray-800 text-center tracking-tight">تایید هویت</h1>
+            <p class="text-sm text-center text-gray-500">
+                کد ۵ رقمی ارسال شده به شماره <span class="font-bold text-blue-600">{{ request.session.user_phone_number }}</span> را وارد کنید.
+            </p>
+
+            <form class="space-y-4 md:space-y-5" method="POST">
+                {% csrf_token %}
+
+                <div>
+                    <label class="block mb-2 text-sm font-bold text-gray-700 text-right">کد تایید</label>
+                    {% render_field form.code class="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all text-center text-2xl tracking-[1em] font-bold" placeholder="*****" %}
+                </div>
+
+                <button type="submit" class="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-200 transition-all active:scale-95">
+                    تایید و ورود
+                </button>
+
+                <div class="flex justify-between items-center text-xs">
+                    <span id="timer" class="text-gray-500 font-medium">زمان باقی‌مانده: 02:00</span>
+                    <a href="{% url 'login-otp' %}" class="text-blue-600 hover:underline">ویرایش شماره</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // یک تایمر ساده برای تجربه کاربری بهتر
+    let timeLeft = 120;
+    const timerElement = document.getElementById('timer');
+
+    const countdown = setInterval(() => {
+        if(timeLeft <= 0) {
+            clearInterval(countdown);
+            timerElement.innerHTML = '<a href="{% url "login-otp" %}" class="text-red-500 font-bold underline">ارسال مجدد کد</a>';
+        } else {
+            let minutes = Math.floor(timeLeft / 60);
+            let seconds = timeLeft % 60;
+            timerElement.innerHTML = `زمان باقی‌مانده: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+        }
+        timeLeft -= 1;
+    }, 1000);
+</script>
+{% endblock %}

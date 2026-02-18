@@ -1,4 +1,7 @@
 from django.db import models
+
+
+#User model
 from django.contrib.auth.models import AbstractUser ,PermissionsMixin
 from .managers import UserManager
 
@@ -38,3 +41,20 @@ class User(AbstractUser,PermissionsMixin):
     class Meta:
         verbose_name = 'کاربر'
         verbose_name_plural = 'کاربران'
+
+#Otp model
+from django.utils import timezone
+import datetime
+
+class OtpCode(models.Model):
+    phone_number = models.CharField(max_length=11,verbose_name='شماره تماس')
+    code = models.PositiveIntegerField()
+    created = models.DateTimeField(auto_now_add=True)
+
+    def is_expired(self):
+        now = timezone.now()
+        diff = now - self.created
+        return diff.total_seconds() > 120
+
+    def __str__(self):
+        return f'{self.phone_number} : {self.code} : {self.created}'

@@ -22,3 +22,53 @@ class UserLoginForm(AuthenticationForm):
          ),
          label='شماره موبایل'
      )
+
+#otp-code login form
+class OtpRequestForm(forms.Form):
+    phone_number = forms.CharField(
+        max_length=11,
+        widget=forms.TextInput(
+            attrs={
+                'placeholder':'شماره موبایل',
+                'class': 'auth-input',
+            }
+        ),
+        label='شماره موبایل'
+    )
+
+class OtpVerifyForm(forms.Form):
+    code = forms.IntegerField(
+        widget=forms.NumberInput(
+            attrs={
+                'placeholder':'کد ۵ رقمی',
+                'class': 'auth-input',
+            }
+        ),
+        label='کد تایید'
+    )
+
+#reset password
+class SetNewPasswordForm(forms.Form):
+    password = forms.CharField(
+        widget=forms.PasswordInput(
+            attrs={
+                'placeholder':'رمز عبور جدید',
+                'class': 'auth-input',
+            }
+        )
+    )
+    confirm_password = forms.CharField(
+        widget=forms.PasswordInput(
+            attrs={
+                'placeholder':'تکرار رمز عبور'
+            }
+        ),
+        label='تکرار رمز عبور'
+    )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        password = cleaned_data.get("password")
+        confirm_password = cleaned_data.get("confirm_password")
+        if password != confirm_password:
+            raise forms.ValidationError("رمز عبور و تکرار آن مطابقت ندارند")

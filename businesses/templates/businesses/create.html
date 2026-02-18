@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load widget_tweaks %}
+
+{% block title %}ثبت کسب‌وکار جدید{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto my-10 px-4">
+    <div class="bg-white rounded-[2.5rem] shadow-2xl overflow-hidden border border-gray-100">
+        <div class="bg-gradient-to-r from-blue-600 to-indigo-700 p-8 text-white text-center">
+            <h2 class="text-3xl font-black mb-2">ثبت کسب‌وکار</h2>
+            <p class="text-blue-100 opacity-80">اطلاعات مرکز خدماتی خود را وارد کنید</p>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" class="p-8 md:p-12 space-y-6">
+            {% csrf_token %}
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-2">
+                    <label class="block text-sm font-bold text-gray-700 mr-2">نام تجاری (برند)</label>
+                    {% render_field form.title class="w-full p-4 bg-gray-50 border-2 border-gray-100 rounded-2xl focus:border-blue-500 focus:bg-white outline-none transition-all" placeholder="مثلاً: آرایشگاه ناصر" %}
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-sm font-bold text-gray-700 mr-2">دسته بندی شغلی</label>
+                    {% render_field form.category class="w-full p-4 bg-gray-50 border-2 border-gray-100 rounded-2xl focus:border-blue-500 focus:bg-white outline-none transition-all" placeholder="مثلاً: زیبایی و سلامت" %}
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label class="block text-sm font-bold text-gray-700 mr-2">شماره تماس مرکز</label>
+                {% render_field form.phone class="w-full p-4 bg-gray-50 border-2 border-gray-100 rounded-2xl focus:border-blue-500 focus:bg-white outline-none transition-all" placeholder="021XXXXXXXX" %}
+            </div>
+
+            <div class="space-y-2">
+                <label class="block text-sm font-bold text-gray-700 mr-2">آدرس دقیق</label>
+                {% render_field form.address class="w-full p-4 bg-gray-50 border-2 border-gray-100 rounded-2xl focus:border-blue-500 focus:bg-white outline-none transition-all" placeholder="خیابان، کوچه، پلاک..." %}
+            </div>
+
+            <div class="space-y-2">
+                <label class="block text-sm font-bold text-gray-700 mr-2">معرفی و توضیحات</label>
+                {% render_field form.description class="w-full p-4 bg-gray-50 border-2 border-gray-100 rounded-2xl focus:border-blue-500 focus:bg-white outline-none transition-all" placeholder="کمی در مورد خدمات خود توضیح دهید..." %}
+            </div>
+
+            <div class="space-y-2">
+                <label class="block text-sm font-bold text-gray-700 mr-2">لوگو یا تصویر اصلی</label>
+                <div class="relative w-full">
+                    {% render_field form.logo class="w-full p-3 bg-blue-50 border-2 border-dashed border-blue-200 rounded-2xl text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700" %}
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-4 pt-6">
+                <button type="submit" class="flex-1 py-4 bg-blue-600 text-white font-black rounded-2xl hover:bg-blue-700 shadow-xl shadow-blue-200 transition-all active:scale-95">
+                    تأیید و ثبت نهایی کسب‌وکار
+                </button>
+                <a href="{% url 'profile' %}" class="md:w-32 py-4 bg-gray-100 text-gray-500 font-bold rounded-2xl text-center hover:bg-gray-200 transition-all">
+                    انصراف
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

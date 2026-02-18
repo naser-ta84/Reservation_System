@@ -7,7 +7,9 @@ class Business(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='owned_businesses',
-        verbose_name='مالک امتیاز'
+        verbose_name='مالک امتیاز',
+        blank=True,
+        null=True
     )
 
     title = models.CharField(max_length=200, verbose_name='نام تجاری')
@@ -27,8 +29,9 @@ class Business(models.Model):
         verbose_name_plural = 'کسب‌وکارها'
 
     def clean(self):
-        if self.owner.access_level < 3:
-            raise ValidationError("کاربر انتخاب شده سطح دسترسی لازم برای مالکیت کسب‌وکار را ندارد.")
+        if self.owner:
+            if self.owner.access_level < 3:
+                 raise ValidationError("کاربر انتخاب شده سطح دسترسی لازم برای مالکیت کسب‌وکار را ندارد.")
 
     def __str__(self):
         return self.title
@@ -76,7 +79,7 @@ class BusinessImage(models.Model):
         verbose_name='کسب و کار مربوطه'
     )
     image = models.ImageField(upload_to='business_gallery/',verbose_name='تصویر')
-    alt_text = models.CharField(max_length=200,blank=True,verbose_name='متن جایگزین')
+    alt_text = models.CharField(max_length=200,blank=True,verbose_name='متن جایگزین',default='عکس موجود نیست')
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

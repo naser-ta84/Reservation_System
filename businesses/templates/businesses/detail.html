@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}مدیریت {{ business.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto my-10 px-4" dir="rtl">
+
+    <div class="bg-white rounded-[3rem] shadow-xl overflow-hidden border border-gray-100 mb-8">
+        <div class="h-32 bg-gradient-to-r from-blue-600 to-indigo-800"></div>
+        <div class="px-8 pb-8">
+            <div class="relative flex flex-col md:flex-row items-center md:items-end gap-6 -mt-12">
+                <div class="w-32 h-32 rounded-3xl border-4 border-white shadow-lg overflow-hidden bg-gray-50 flex-shrink-0">
+                    {% if business.logo %}
+                        <img src="{{ business.logo.url }}" class="w-full h-full object-cover">
+                    {% else %}
+                        <div class="w-full h-full flex items-center justify-center text-blue-300 text-4xl font-black">
+                            {{ business.title|slice:":1" }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="flex-1 text-center md:text-right">
+                    <h1 class="text-3xl font-black text-gray-800">{{ business.title }}</h1>
+                    <p class="text-gray-500 font-medium">{{ business.category }}</p>
+                </div>
+
+                <div class="flex flex-wrap gap-3 mt-4">
+                    <a href="{% url 'add-business-image' business.pk %}" class="flex items-center gap-2 px-5 py-3 bg-white border-2 border-blue-100 text-blue-600 font-bold rounded-2xl hover:bg-blue-50 transition-all active:scale-95">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        افزودن عکس
+                    </a>
+                    <a href="{% url 'add-business-staff' business.pk %}" class="flex items-center gap-2 px-5 py-3 bg-blue-600 text-white font-bold rounded-2xl hover:bg-blue-700 shadow-lg shadow-blue-100 transition-all active:scale-95">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                        </svg>
+                        افزودن پرسنل
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="lg:col-span-1 space-y-6">
+            <div class="bg-white p-6 rounded-[2.5rem] shadow-sm border border-gray-100">
+                <h3 class="text-xl font-black text-gray-800 mb-6 flex items-center gap-2">
+                    <span class="w-2 h-6 bg-blue-600 rounded-full"></span>
+                    لیست پرسنل
+                </h3>
+                <div class="space-y-4">
+                    {% for staff in business.staff_members.all %}
+                    <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-2xl border border-transparent hover:border-blue-100 transition-all">
+                        <div class="w-12 h-12 rounded-xl bg-gray-200 overflow-hidden">
+                            {% if staff.user.profile.image %}
+                                <img src="{{ staff.user.profile.image.url }}" class="w-full h-full object-cover">
+                            {% endif %}
+                        </div>
+                        <div>
+                            <p class="font-bold text-gray-800 text-sm">{{ staff.user.get_full_name|default:staff.user.phone_number }}</p>
+                            <p class="text-xs text-blue-500 font-medium">{{ staff.role_title }}</p>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-gray-400 text-sm text-center py-4 italic">هنوز کسی اضافه نشده است</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-2 space-y-6">
+            <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-gray-100">
+                <h3 class="text-xl font-black text-gray-800 mb-4 italic">معرفی و آدرس</h3>
+                <p class="text-gray-600 leading-7 text-sm mb-4">{{ business.description|default:"توضیحاتی ثبت نشده است." }}</p>
+                <div class="flex items-center gap-2 text-gray-400 text-xs bg-gray-50 p-3 rounded-xl">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    </svg>
+                    {{ business.address }}
+                </div>
+            </div>
+
+            <div class="bg-white p-8 rounded-[2.5rem] shadow-sm border border-gray-100">
+                <h3 class="text-xl font-black text-gray-800 mb-6">گالری تصاویر مرکز</h3>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    {% for img in business.images.all %}
+                    <div class="aspect-square rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:scale-105 transition-transform duration-300">
+                        <img src="{{ img.image.url }}" class="w-full h-full object-cover">
+                    </div>
+                    {% empty %}
+                    <div class="col-span-full py-10 bg-gray-50 rounded-3xl text-center border-2 border-dashed border-gray-100">
+                        <p class="text-gray-400 text-sm font-medium">عکسی آپلود نشده است</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
