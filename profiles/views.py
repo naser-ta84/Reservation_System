@@ -2,21 +2,28 @@ from django.shortcuts import render ,redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 
-from businesses.models import Business
+from businesses.models import Business,BusinessStaff
 from .forms import *
 
 @login_required
 def user_profile(request):
     user = request.user
     profile = user.profile
-    businesses = None
+    owned_businesses = None
+    staff_workplaces = None
 
-    if user.is_at_least_owner:
-        businesses = Business.objects.filter(owner=user)
+    if user.access_level != User.AccessLevels.CUSTOMER:
+        if user.is_at_least_owner:
+            owned_businesses = Business.objects.filter(owner=user)
+
+        staff_workplaces = BusinessStaff.objects.filter(user=user).select_related('business')
+
+
 
     context = {
         'profile': profile,
-        'businesses': businesses,
+        'owned_businesses': owned_businesses,
+        'staff_workplaces': staff_workplaces,
     }
 
     return render(request, 'profiles/profile.html',context)

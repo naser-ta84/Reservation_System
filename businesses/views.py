@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.views.generic import DetailView
 
 from .forms import CreateBusinessForm ,AddBusinessStaffForm,AddBusinessImageForm
-from .models import Business ,BusinessStaff
+from .models import Business ,BusinessStaff,BusinessImage
 from accounts.models import User
 
 @login_required
@@ -34,6 +34,26 @@ class BusinessDetailView(DetailView):
     context_object_name = 'business'
     template_name = 'businesses/detail.html'
 
+
+@login_required
+def editBusiness(request,pk):
+    business = get_object_or_404(Business, pk=pk)
+
+    if business.owner != request.user:
+        messages.error(request, 'شما اجازه انجام این عملیات را ندارید.')
+        return redirect('business-detail', pk=business.pk)
+
+    if request.method == 'POST':
+        form = CreateBusinessForm(request.POST,request.FILES,instance=business)
+        if form.is_valid():
+            form.save()
+            return redirect('business-detail', pk=business.pk)
+    else:
+        form = CreateBusinessForm(instance=business)
+
+    return render(request, 'businesses/edit_business.html', {'form': form, 'business': business})
+
+
 @login_required
 def addBusinessStaff(request, pk):
     user = request.user
@@ -49,6 +69,11 @@ def addBusinessStaff(request, pk):
                     messages.error(request,'این کاربر در حال حاضر عضو پرسنل این مرکز است.')
                 else:
                     business_staff = form.save(commit=False)
+
+                    if staff_user.access_level == User.AccessLevels.CUSTOMER:
+                        staff_user.access_level = User.AccessLevels.STAFF
+                        staff_user.save()
+
                     business_staff.user = staff_user
                     business_staff.business = business
                     business_staff.save()
@@ -81,3 +106,59 @@ def addBusinessImage(request, pk):
 
     return render(request, 'businesses/add-business-image.html', {'form': form, 'business': business})
 
+@login_required
+def removeStaff(request, pk):
+    staff_relation = get_object_or_404(BusinessStaff,pk=pk)
+    business = staff_relation.business
+    staff_user = staff_relation.user
+
+    if business.owner != request.user:
+        messages.error(request,'شما اجازه انجام این عملیات را ندارید.')
+        return redirect('business-detail', pk=business.pk)
+
+    if request.method == 'POST':
+        staff_name = staff_user.profile.full_name
+        staff_relation.delete()
+
+        if not BusinessStaff.objects.filter(user=staff_user).exists():
+            staff_user.access_level =User.AccessLevels.CUSTOMER
+            staff_user.save()
+
+        messages.success(request,f'کاربر {staff_name} با موفقیت از لیست پرسنل حذف شد.')
+        return redirect('business-detail', pk=business.pk)
+
+    return redirect('business-detail', pk=business.pk)
+
+@login_required
+def updateStaffRoles(request, pk):
+    staff_relation = get_object_or_404(BusinessStaff,pk=pk)
+    business = staff_relation.business
+
+    if business.owner != request.user:
+        messages.error(request, 'شما اجازه انجام این عملیات را ندارید.')
+        return redirect('business-detail', pk=business.pk)
+
+    if request.method == 'POST':
+        new_role = request.POST.get('role_type')
+        if new_role in BusinessStaff.BusinessRoles:
+            staff_relation.role_type = new_role
+            staff_relation.save()
+            full_name = staff_relation.user.profile.full_name
+            messages.success(request,f'کاربر{full_name} با موفقیت بروزرسانی شد.')
+
+        return redirect('business-detail', pk=business.pk)
+
+@login_required
+def deleteBusinessImage(request, pk):
+    image = get_object_or_404(BusinessImage,pk=pk)
+    business = image.business
+
+    if business.owner != request.user:
+        if business.owner != request.user:
+            messages.error(request, 'شما اجازه انجام این عملیات را ندارید.')
+            return redirect('business-detail', pk=business.pk)
+
+    if request.method == 'POST':
+        image.delete()
+        messages.success(request,f'عکس با موفقیت حذف شد.')
+        return redirect('business-detail', pk=business.pk)

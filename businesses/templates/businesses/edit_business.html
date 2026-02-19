@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}ویرایش {{ business.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto my-12 px-4" dir="rtl">
+    <div class="bg-white rounded-[3rem] shadow-2xl border border-gray-100 overflow-hidden">
+        <div class="bg-gradient-to-r from-amber-500 to-orange-600 p-8 text-white">
+            <h2 class="text-3xl font-black mb-2">ویرایش اطلاعات کسب‌وکار</h2>
+            <p class="opacity-80 font-medium text-sm">تغییرات مورد نظر خود را در فرم زیر اعمال کنید.</p>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data" class="p-8 md:p-12 space-y-6">
+            {% csrf_token %}
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-2">
+                    <label class="block text-sm font-bold text-gray-700 mr-2">نام کسب‌وکار</label>
+                    {{ form.title }}
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-sm font-bold text-gray-700 mr-2">دسته‌بندی</label>
+                    {{ form.category }}
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label class="block text-sm font-bold text-gray-700 mr-2">آدرس دقیق</label>
+                {{ form.address }}
+            </div>
+
+            <div class="space-y-2">
+                <label class="block text-sm font-bold text-gray-700 mr-2">شماره تماس مستقیم</label>
+                {{ form.phone }}
+            </div>
+
+            <div class="space-y-2">
+                <label class="block text-sm font-bold text-gray-700 mr-2">توضیحات و معرفی</label>
+                {{ form.description }}
+            </div>
+
+            <div class="bg-gray-50 p-6 rounded-[2rem] border-2 border-dashed border-gray-200">
+                <label class="block text-sm font-bold text-gray-700 mb-4 text-center">لوگو یا تصویر اصلی</label>
+                <div class="flex items-center justify-center gap-6">
+                    {% if business.logo %}
+                    <div class="w-20 h-20 rounded-2xl overflow-hidden shadow-md border-2 border-white">
+                        <img src="{{ business.logo.url }}" class="w-full h-full object-cover">
+                    </div>
+                    {% endif %}
+                    <div class="flex-1">
+                        {{ form.logo }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-4 pt-6">
+                <button type="submit" class="flex-1 py-4 bg-amber-500 text-white rounded-2xl font-black hover:bg-amber-600 shadow-lg shadow-amber-200 transition-all active:scale-95">
+                    ذخیره تغییرات نهایی
+                </button>
+                <a href="{% url 'business-detail' business.pk %}" class="flex-1 py-4 bg-gray-100 text-gray-500 rounded-2xl font-bold hover:bg-gray-200 text-center transition-all">
+                    انصراف و بازگشت
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    /* استایل دادن سریع به فیلدهای جنگو بدون تغییر در Form Class */
+    input, textarea, select {
+        width: 100%;
+        padding: 0.875rem 1.25rem;
+        border-radius: 1.25rem;
+        border: 2px solid #f3f4f6;
+        background-color: #f9fafb;
+        transition: all 0.3s;
+        font-size: 0.875rem;
+    }
+    input:focus, textarea:focus, select:focus {
+        outline: none;
+        border-color: #f59e0b;
+        background-color: #fff;
+        box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1);
+    }
+</style>
+{% endblock %}

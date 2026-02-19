@@ -11,33 +11,42 @@
             <div class="relative flex flex-col md:flex-row items-center md:items-end gap-6 -mt-12">
                 <div class="w-32 h-32 rounded-3xl border-4 border-white shadow-lg overflow-hidden bg-gray-50 flex-shrink-0">
                     {% if business.logo %}
-                        <img src="{{ business.logo.url }}" class="w-full h-full object-cover">
+                    <img src="{{ business.logo.url }}" class="w-full h-full object-cover">
                     {% else %}
-                        <div class="w-full h-full flex items-center justify-center text-blue-300 text-4xl font-black">
-                            {{ business.title|slice:":1" }}
-                        </div>
+                    <div class="w-full h-full flex items-center justify-center text-blue-300 text-4xl font-black">
+                        {{ business.title|slice:":1" }}
+                    </div>
                     {% endif %}
                 </div>
-
                 <div class="flex-1 text-center md:text-right">
                     <h1 class="text-3xl font-black text-gray-800">{{ business.title }}</h1>
                     <p class="text-gray-500 font-medium">{{ business.category }}</p>
                 </div>
 
-                <div class="flex flex-wrap gap-3 mt-4">
+                {% if business.owner == request.user %}
+                <div class="flex flex-wrap justify-center md:justify-end gap-3 mt-4">
+                    <a href="{% url 'edit-business' business.pk %}"
+                       class="flex items-center gap-2 px-5 py-3 bg-amber-500 text-white font-bold rounded-2xl hover:bg-amber-600 shadow-lg shadow-amber-100 transition-all active:scale-95">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                        ویرایش اطلاعات
+                    </a>
+
                     <a href="{% url 'add-business-image' business.pk %}" class="flex items-center gap-2 px-5 py-3 bg-white border-2 border-blue-100 text-blue-600 font-bold rounded-2xl hover:bg-blue-50 transition-all active:scale-95">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                         </svg>
                         افزودن عکس
                     </a>
                     <a href="{% url 'add-business-staff' business.pk %}" class="flex items-center gap-2 px-5 py-3 bg-blue-600 text-white font-bold rounded-2xl hover:bg-blue-700 shadow-lg shadow-blue-100 transition-all active:scale-95">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
                         </svg>
                         افزودن پرسنل
                     </a>
                 </div>
+                {% endif %}
             </div>
         </div>
     </div>
@@ -47,23 +56,45 @@
             <div class="bg-white p-6 rounded-[2.5rem] shadow-sm border border-gray-100">
                 <h3 class="text-xl font-black text-gray-800 mb-6 flex items-center gap-2">
                     <span class="w-2 h-6 bg-blue-600 rounded-full"></span>
-                    لیست پرسنل
+                    تیم و پرسنل
                 </h3>
+
                 <div class="space-y-4">
                     {% for staff in business.staff_members.all %}
-                    <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-2xl border border-transparent hover:border-blue-100 transition-all">
-                        <div class="w-12 h-12 rounded-xl bg-gray-200 overflow-hidden">
-                            {% if staff.user.profile.image %}
-                                <img src="{{ staff.user.profile.image.url }}" class="w-full h-full object-cover">
+                        <div class="flex items-center justify-between p-3 {% if staff.role_type == 'admin' %}bg-indigo-50/50 border-indigo-100{% else %}bg-gray-50 border-transparent{% endif %} rounded-2xl border transition-all group">
+                            <div class="flex items-center gap-3">
+                                <div class="relative w-12 h-12 rounded-xl bg-white overflow-hidden shadow-sm">
+                                    {% if staff.user.profile.image %}
+                                        <img src="{{ staff.user.profile.image.url }}" class="w-full h-full object-cover">
+                                    {% endif %}
+                                    {% if staff.role_type == 'admin' %}
+                                    <div class="absolute -top-1 -right-1 w-4 h-4 bg-indigo-600 border-2 border-white rounded-full"></div>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <p class="font-bold text-gray-800 text-sm">{{ staff.user.get_full_name|default:staff.user.phone_number }}</p>
+                                    <p class="text-[10px] {% if staff.role_type == 'admin' %}text-indigo-600{% else %}text-blue-500{% endif %} font-black">{{ staff.role_title }}</p>
+                                </div>
+                            </div>
+
+                            {% if business.owner == request.user %}
+                            <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all">
+                                <button onclick="openRoleModal('{{ staff.pk }}', '{{ staff.user.get_full_name|default:staff.user.phone_number }}', '{{ staff.role_type }}')"
+                                        class="p-2 text-blue-500 hover:bg-blue-100 rounded-xl transition-colors">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                    </svg>
+                                </button>
+                                <button onclick="confirmDelete('{{ staff.pk }}', '{{ staff.user.phone_number }}')" class="p-2 text-red-400 hover:bg-red-50 rounded-xl transition-colors">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                    </svg>
+                                </button>
+                            </div>
                             {% endif %}
                         </div>
-                        <div>
-                            <p class="font-bold text-gray-800 text-sm">{{ staff.user.get_full_name|default:staff.user.phone_number }}</p>
-                            <p class="text-xs text-blue-500 font-medium">{{ staff.role_title }}</p>
-                        </div>
-                    </div>
                     {% empty %}
-                    <p class="text-gray-400 text-sm text-center py-4 italic">هنوز کسی اضافه نشده است</p>
+                        <p class="text-gray-400 text-sm text-center py-4 italic">هنوز کسی اضافه نشده است</p>
                     {% endfor %}
                 </div>
             </div>
@@ -75,7 +106,7 @@
                 <p class="text-gray-600 leading-7 text-sm mb-4">{{ business.description|default:"توضیحاتی ثبت نشده است." }}</p>
                 <div class="flex items-center gap-2 text-gray-400 text-xs bg-gray-50 p-3 rounded-xl">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
                     </svg>
                     {{ business.address }}
                 </div>
@@ -85,8 +116,18 @@
                 <h3 class="text-xl font-black text-gray-800 mb-6">گالری تصاویر مرکز</h3>
                 <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
                     {% for img in business.images.all %}
-                    <div class="aspect-square rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:scale-105 transition-transform duration-300">
-                        <img src="{{ img.image.url }}" class="w-full h-full object-cover">
+                    <div class="relative aspect-square rounded-3xl overflow-hidden border border-gray-100 shadow-sm group">
+                        <img src="{{ img.image.url }}" class="w-full h-full object-cover transition-transform group-hover:scale-110">
+
+                        {% if business.owner == request.user %}
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                            <button onclick="confirmDeleteImage('{{ img.pk }}')" class="p-3 bg-red-500 text-white rounded-2xl hover:bg-red-600 shadow-xl transform translate-y-4 group-hover:translate-y-0 transition-all">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                </svg>
+                            </button>
+                        </div>
+                        {% endif %}
                     </div>
                     {% empty %}
                     <div class="col-span-full py-10 bg-gray-50 rounded-3xl text-center border-2 border-dashed border-gray-100">
@@ -98,4 +139,92 @@
         </div>
     </div>
 </div>
+
+{% if business.owner == request.user %}
+<div id="role-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4">
+    <div class="bg-white rounded-[2rem] max-w-sm w-full p-8 shadow-2xl animate-in fade-in zoom-in duration-200">
+        <div class="text-center mb-6">
+            <h4 class="text-xl font-black text-gray-800 mb-2">تغییر نقش پرسنل</h4>
+            <p class="text-gray-500 text-sm">نقش جدید برای <span id="role-staff-name" class="font-bold text-blue-600"></span>:</p>
+        </div>
+        <form id="role-form" method="POST">
+            {% csrf_token %}
+            <div class="space-y-3">
+                <label class="flex items-center gap-3 p-4 border-2 border-gray-100 rounded-2xl cursor-pointer hover:bg-indigo-50 transition-all has-[:checked]:border-indigo-500">
+                    <input type="radio" name="role_type" value="admin" class="w-5 h-5 text-indigo-600 focus:ring-indigo-500">
+                    <span class="font-bold text-gray-700 text-sm">مدیریت (Admin)</span>
+                </label>
+                <label class="flex items-center gap-3 p-4 border-2 border-gray-100 rounded-2xl cursor-pointer hover:bg-blue-50 transition-all has-[:checked]:border-blue-500">
+                    <input type="radio" name="role_type" value="staff" class="w-5 h-5 text-blue-600 focus:ring-blue-500">
+                    <span class="font-bold text-gray-700 text-sm">پرسنل عادی (Staff)</span>
+                </label>
+            </div>
+            <div class="flex gap-3 mt-8">
+                <button type="submit" class="flex-1 py-3 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition-all">بروزرسانی</button>
+                <button type="button" onclick="closeRoleModal()" class="flex-1 py-3 bg-gray-100 text-gray-500 rounded-xl font-bold hover:bg-gray-200 transition-all">انصراف</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="delete-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-4">
+    <div class="bg-white rounded-[2rem] max-w-sm w-full p-8 shadow-2xl animate-in fade-in zoom-in duration-200">
+        <div class="text-center">
+            <div class="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+            </div>
+            <h4 class="text-xl font-black text-gray-800 mb-2">تایید عملیات حذف</h4>
+            <p class="text-gray-500 text-sm">آیا از حذف <span id="delete-item-name" class="font-bold text-red-600" dir="ltr"></span> اطمینان دارید؟</p>
+        </div>
+        <div class="flex gap-3 mt-8">
+            <form id="delete-form" method="POST" class="flex-1">
+                {% csrf_token %}
+                <button type="submit" class="w-full py-3 bg-red-500 text-white rounded-xl font-bold hover:bg-red-600 transition-all active:scale-95">بله، حذف شود</button>
+            </form>
+            <button onclick="closeModal()" class="flex-1 py-3 bg-gray-100 text-gray-500 rounded-xl font-bold hover:bg-gray-200 transition-all">انصراف</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openRoleModal(pk, name, currentRole) {
+        const modal = document.getElementById('role-modal');
+        const form = document.getElementById('role-form');
+        document.getElementById('role-staff-name').innerText = name;
+        form.action = `/businesses/staff/update-role/${pk}/`;
+        const radios = form.querySelectorAll('input[name="role_type"]');
+        radios.forEach(r => { if(r.value === currentRole) r.checked = true; });
+        modal.classList.remove('hidden');
+    }
+
+    function closeRoleModal() {
+        document.getElementById('role-modal').classList.add('hidden');
+    }
+
+    function confirmDelete(pk, phone) {
+        const modal = document.getElementById('delete-modal');
+        const form = document.getElementById('delete-form');
+        const textSpan = document.getElementById('delete-item-name');
+        form.action = `/businesses/staff/remove/${pk}/`;
+        textSpan.innerText = phone;
+        modal.classList.remove('hidden');
+    }
+
+    function confirmDeleteImage(pk) {
+        const modal = document.getElementById('delete-modal');
+        const form = document.getElementById('delete-form');
+        const textSpan = document.getElementById('delete-item-name');
+        form.action = `/businesses/image/delete/${pk}/`;
+        textSpan.innerText = "این تصویر";
+        modal.classList.remove('hidden');
+    }
+
+    function closeModal() {
+        document.getElementById('delete-modal').classList.add('hidden');
+    }
+</script>
+{% endif %}
+
 {% endblock %}

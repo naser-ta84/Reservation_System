@@ -80,45 +80,67 @@
                     </p>
                 </div>
 
-                {% if businesses %}
-                <div class="mt-12 pb-10">
-                    <h3 class="text-2xl font-black text-gray-800 mb-6 flex items-center gap-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-blue-600" fill="none"
-                             viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                  d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-                        </svg>
-                        مدیریت کسب‌وکارهای من
-                    </h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {% for biz in businesses %}
-                        <a href="{% url 'business-detail' biz.id %}"
-                           class="flex items-center gap-4 p-4 bg-gray-50 rounded-3xl border border-gray-100 hover:border-blue-200 hover:bg-blue-50 transition-all group">
-                            <div class="w-16 h-16 rounded-2xl overflow-hidden shadow-sm flex-shrink-0">
-                                {% if biz.logo %}
-                                <img src="{{ biz.logo.url }}" class="w-full h-full object-cover">
-                                {% else %}
-                                <div class="w-full h-full bg-blue-100 flex items-center justify-center text-blue-500 font-bold text-xl">
-                                    {{ biz.title|slice:":1" }}
-                                </div>
-                                {% endif %}
+                {% if owned_businesses or staff_workplaces %}
+                    <div class="mt-12 space-y-10" dir="rtl">
+
+                        {% if owned_businesses %}
+                        <div>
+                            <h3 class="text-2xl font-black text-gray-800 mb-6 flex items-center gap-3">
+                                <span class="w-2 h-8 bg-blue-600 rounded-full"></span>
+                                کسب‌وکارهای من (مدیریت)
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {% for biz in owned_businesses %}
+                                <a href="{% url 'business-detail' biz.pk %}" class="flex items-center gap-4 p-5 bg-white rounded-[2rem] border border-gray-100 hover:border-blue-300 hover:shadow-xl transition-all group">
+                                    <div class="w-16 h-16 rounded-2xl overflow-hidden shadow-sm bg-blue-50">
+                                        {% if biz.logo %}
+                                        <img src="{{ biz.logo.url }}" class="w-full h-full object-cover">
+                                        {% else %}
+                                        <div class="w-full h-full flex items-center justify-center text-blue-500 font-bold text-xl">{{ biz.title|slice:":1" }}</div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="flex-1">
+                                        <h4 class="font-bold text-gray-800">{{ biz.title }}</h4>
+                                        <span class="text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-bold">مالک اصلی</span>
+                                    </div>
+                                    <i class="fas fa-chevron-left text-gray-300 group-hover:text-blue-500"></i>
+                                </a>
+                                {% endfor %}
                             </div>
-                            <div class="flex-1">
-                                <h4 class="font-bold text-gray-800 group-hover:text-blue-600 transition-colors">
-                                    {{ biz.title }}</h4>
-                                <p class="text-xs text-gray-500 mt-1">{{ biz.category }}</p>
+                        </div>
+                        {% endif %}
+
+                        {% if staff_workplaces %}
+                        <div>
+                            <h3 class="text-2xl font-black text-gray-800 mb-6 flex items-center gap-3">
+                                <span class="w-2 h-8 bg-amber-500 rounded-full"></span>
+                                مراکز همکاری (پنل پرسنل)
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {% for staff in staff_workplaces %}
+                                <a href="{% url 'business-detail' staff.business.pk %}" class="flex items-center gap-4 p-5 bg-white rounded-[2rem] border border-gray-100 hover:border-amber-300 hover:shadow-xl transition-all group">
+                                    <div class="w-16 h-16 rounded-2xl overflow-hidden shadow-sm bg-amber-50">
+                                        {% if staff.business.logo %}
+                                        <img src="{{ staff.business.logo.url }}" class="w-full h-full object-cover">
+                                        {% endif %}
+                                    </div>
+                                    <div class="flex-1">
+                                        <h4 class="font-bold text-gray-800">{{ staff.business.title }}</h4>
+                                        <div class="flex gap-2 items-center mt-1">
+                                            <span class="text-[10px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-bold">{{ staff.role_title }}</span>
+                                            {% if staff.role_type == 'admin' %}
+                                            <span class="text-[10px] bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full font-bold">دسترسی مدیریت</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <i class="fas fa-chevron-left text-gray-300 group-hover:text-amber-500"></i>
+                                </a>
+                                {% endfor %}
                             </div>
-                            <svg xmlns="http://www.w3.org/2000/svg"
-                                 class="h-5 w-5 text-gray-300 group-hover:text-blue-500 transition-transform group-hover:-translate-x-1"
-                                 fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                      d="M15 19l-7-7 7-7"/>
-                            </svg>
-                        </a>
-                        {% endfor %}
+                        </div>
+                        {% endif %}
                     </div>
-                </div>
-                {% endif %}
+                    {% endif %}
 
                 <div class="bg-gray-50 p-6 rounded-3xl space-y-4">
                     <h3 class="text-lg font-bold text-gray-800 mb-2">اطلاعات حساب</h3>
